@@ -123,7 +123,7 @@ function ReportsPanel({ onCountChange }) {
   );
 }
 
-export default function AdminTab({ onBack, onReportsCount }) {
+export default function AdminTab({ onBack, onReportsCount, onUsersChanged }) {
   const { user } = useAuth();
   const [rows, setRows] = useState(null);
   const [error, setError] = useState(null);
@@ -148,6 +148,7 @@ export default function AdminTab({ onBack, onReportsCount }) {
       await updateProfile(row.id, draft);
       setRows((rs) => rs.map((r) => (r.id === row.id ? { ...r, ...draft } : r)));
       setDrafts((d) => { const n = { ...d }; delete n[row.id]; return n; });
+      onUsersChanged?.(); // spegne la campanella se non resta nessuno da approvare
     } catch (e) { setError(e.message); }
     finally { setSavingId(null); }
   };

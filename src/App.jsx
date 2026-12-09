@@ -36,6 +36,7 @@ import AskPage from './components/AskPage.jsx';
 import ReportPage from './components/ReportPage.jsx';
 import ServerCopies from './components/ServerCopies.jsx';
 import { countNewReports } from './lib/serverData.js';
+import { usePendingUsers, pendingTitle } from './lib/usePendingUsers.js';
 import SubPage from './components/ui/SubPage.jsx';
 import Icon from './components/icons/Icon.jsx';
 import Splash from './components/Splash.jsx';
@@ -97,6 +98,8 @@ function Shell() {
   const [addOpen, setAddOpen] = useState(false);
   const [savedToast, setSavedToast] = useState(false);
   const [newReports, setNewReports] = useState(0); // segnalazioni da leggere (solo amministratore)
+  // nuovi account in attesa di approvazione: accendono la campanella (solo amministratore)
+  const { pending: pendingUsers, refresh: refreshPendingUsers } = usePendingUsers(isAdmin);
   // ultime pagine aperte, da allegare a "Segnala un problema"
   const recentPages = useRef([]);
   const [year, setYear] = useState(() => new Date().getFullYear());
@@ -218,8 +221,13 @@ function Shell() {
                 : syncStatus === 'syncing' ? 'Sincronizzazione in corso…' : 'Sincronizzato'} />
           )}
           <button className={`notif-bell-btn ${active === 'notifications' ? 'active' : ''}`}
-            onClick={() => navigate('notifications')} title="Notifiche" aria-label="Notifiche">
+            onClick={() => navigate('notifications')}
+            title={pendingUsers.length ? pendingTitle(pendingUsers.length) : 'Notifiche'}
+            aria-label={pendingUsers.length ? `Notifiche: ${pendingTitle(pendingUsers.length).toLowerCase()}` : 'Notifiche'}>
             <Icon name="bell" size={16} />
+            {pendingUsers.length > 0 && (
+              <span className="notif-bell-count">{pendingUsers.length > 9 ? '9+' : pendingUsers.length}</span>
+            )}
           </button>
         </div>
       </header>
@@ -272,11 +280,12 @@ function Shell() {
             <ReportPage state={state} user={user} recentPages={recentPages.current.slice(0, -1)} syncStatus={syncStatus} />)}
 
           {active === 'admin' && isAdmin && (
-            <SubPage title="Amministrazione" onBack={() => goBackTo('altro')}><AdminTab onReportsCount={setNewReports} /></SubPage>
+            <SubPage title="Amministrazione" onBack={() => goBackTo('altro')}><AdminTab onReportsCount={setNewReports} onUsersChanged={refreshPendingUsers} /></SubPage>
           )}
           {active === 'privacy' && <PrivacyPolicyTab onBack={() => goBackTo('altro')} />}
           {active === 'notifications' && (
-            <NotificheTab state={state} onBack={() => navigate('dashboard')} />
+            <NotificheTab state={state} onBack={() => navigate('dashboard')}
+              pendingUsers={pendingUsers} onOpenAdmin={() => navigate('admin')} />
           )}
         </div>
       </div>
