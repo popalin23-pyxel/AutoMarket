@@ -85,7 +85,11 @@ export function AuthProvider({ children }) {
   }, [profileError, loadProfile]);
 
   const signUp = useCallback(async (email, password) => {
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    // il link di conferma nell'email riporta a questo indirizzo (non al "Site URL" di Supabase,
+    // che se lasciato su localhost manderebbe a una pagina inesistente)
+    const { data, error } = await supabase.auth.signUp({
+      email, password, options: { emailRedirectTo: window.location.origin },
+    });
     if (error) throw friendlyAuthError(error);
     return data;
   }, []);
