@@ -7,6 +7,7 @@ import { MONTHS_IT, WEEKDAYS_IT_LONG } from '../lib/defaults.js';
 import Icon from './icons/Icon.jsx';
 import SiteAvatar from './SiteAvatar.jsx';
 import EmptyState from './EmptyState.jsx';
+import { pendingTitle } from '../lib/usePendingUsers.js';
 
 const fmt = (n) => (n || 0).toLocaleString('it-IT', { useGrouping: 'always', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -19,7 +20,7 @@ function siteFor(sites, siteId) {
   return sites.find((s) => s.id === siteId) || { name: 'Sede eliminata', color: '#6b7280' };
 }
 
-export default function NotificheTab({ state, onBack }) {
+export default function NotificheTab({ state, onBack, pendingUsers = [], onOpenAdmin }) {
   const today = todayISO();
   const y = Number(today.slice(0, 4));
   const m = Number(today.slice(5, 7));
@@ -35,6 +36,14 @@ export default function NotificheTab({ state, onBack }) {
   const goal = Number(state.settings.monthlyGoal) || 0;
 
   const items = [];
+
+  // solo amministratore: nuovi account che aspettano l'approvazione (in cima, sono da gestire)
+  if (pendingUsers.length > 0) {
+    const shown = pendingUsers.slice(0, 3).map((u) => u.email).join(', ');
+    const more = pendingUsers.length > 3 ? ` e altri ${pendingUsers.length - 3}` : '';
+    items.push({ id: 'pending-users', icon: 'users', tile: 'rose', title: pendingTitle(pendingUsers.length),
+      text: `${shown}${more}. Tocca per approvarli in Amministrazione.`, onClick: onOpenAdmin });
+  }
 
   if (toConfirm.length > 0) {
     items.push({ id: 'confirm', icon: 'checkCircle', tile: 'teal', title: toConfirm.length === 1 ? 'Un turno da confermare' : `${toConfirm.length} turni da confermare`,
@@ -126,10 +135,12 @@ export default function NotificheTab({ state, onBack }) {
       ) : (
         <div className="notif-list">
           {items.map((it) => (
-            <div key={it.id} className="notif-card">
+            <div key={it.id} className={`notif-card${it.onClick ? ' notif-card-action' : ''}`}
+              {...(it.onClick ? { role: 'button', tabIndex: 0, onClick: it.onClick,
+                onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); it.onClick(); } } } : {})}>
               <span className={`nav-icon-tile tile-${it.tile}`}><Icon name={it.icon} size={18} /></span>
               <div className="notif-body">
-                <div className="notif-title">{it.title}</div>
+                <div className="notif-title">{it.title}{it.onClick && <span className="notif-go"> ›</span>}</div>
                 <div className="notif-text">
                   {it.site && <SiteAvatar site={it.site} size={14} />}<span className="notif-text-body">{it.text}</span>
                 </div>
