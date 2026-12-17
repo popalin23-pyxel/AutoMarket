@@ -17,3 +17,13 @@ export async function updateProfile(id, patch) {
   const { error } = await supabase.from(TABLE).update(patch).eq('id', id);
   if (error) throw error;
 }
+
+// Account in attesa di approvazione, dal più recente: per la campanella in alto a destra
+// dell'amministratore. Per gli altri utenti la Row Level Security restituisce solo la
+// propria riga (già approvata), quindi la lista resta vuota.
+export async function fetchPendingProfiles() {
+  const { data, error } = await supabase.from(TABLE).select('id, email, created_at')
+    .eq('approved', false).neq('role', 'admin').order('created_at', { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}

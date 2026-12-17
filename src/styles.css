@@ -588,6 +588,15 @@ td .site-picker { flex-wrap: nowrap; }
   cursor: pointer; flex-shrink: 0;
 }
 .notif-bell-dot { position: absolute; top: 4px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+/* numero di account da approvare sulla campanella (solo amministratore) */
+.notif-bell-count {
+  position: absolute; top: -5px; right: -6px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px;
+  background: var(--red); color: #fff; font-size: 10.5px; font-weight: 800; line-height: 17px; text-align: center;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9); pointer-events: none;
+}
+.notif-card-action { cursor: pointer; border-color: var(--red); }
+.notif-card-action:active { transform: scale(0.99); }
+.notif-go { color: var(--text-mut); font-weight: 700; }
 
 /* ── Privacy Policy ────────────────────────────────────────── */
 .privacy-page { max-width: 520px; width: 100%; margin: 0 auto; max-height: 88vh; overflow-y: auto; }
