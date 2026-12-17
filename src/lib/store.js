@@ -1,7 +1,7 @@
 // Store persistente su localStorage per Horarya.
 
 import { DEFAULT_SETTINGS, SITE_COLORS } from './defaults.js';
-import { addDaysISO, sitePayOn } from './calc.js';
+import { addDaysISO, sitePayOn, todayISO } from './calc.js';
 import { markFirstUse, markBackupDone } from './backupReminder.js';
 import { saveFile } from './saveFile.js';
 
@@ -362,7 +362,7 @@ const BACKUP_APPS = ['horarya', 'turnio'];
 export async function exportBackup(state) {
   const payload = { app: 'horarya', version: BACKUP_VERSION, exportedAt: new Date().toISOString(), state };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  const saved = await saveFile(blob, `horarya-backup-${new Date().toISOString().slice(0, 10)}.json`);
+  const saved = await saveFile(blob, `horarya-backup-${todayISO()}.json`);
   if (saved) markBackupDone(); // il promemoria si sposta solo se il backup è stato fatto davvero
   return saved;
 }
